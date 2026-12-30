@@ -4,6 +4,9 @@ public class WormMod {
     private static final String P = "com.fsilva.marcelo.lostminer.";
     private Boolean had;
     private boolean errorShown;
+    private java.util.List<Object> before;
+    private Object worm, model;
+    private float baseScale;
 
     public void onPlayerTick(Object ignored, float dt) {
         try {
@@ -11,6 +14,7 @@ public class WormMod {
             boolean has = eggInHotbar(get(renderer, "gui1"));
             if (had != null && !had && has) spawn(renderer);
             had = has;
+            grow(renderer);
         } catch (Throwable e) {
             if (!errorShown) toast("Worm error: " + e);
             errorShown = true;
@@ -35,12 +39,54 @@ public class WormMod {
         Object pos = get(get(renderer, "player"), "posJPCT");
         float x = ((Number) get(pos, "x")).floatValue();
         float y = ((Number) get(pos, "y")).floatValue();
-        int type = ((Number) stat("globalvalues.MobsValues", "SNAKE3")).intValue();
+        int type = snake();
+        shrink();
+        before = mobs(renderer);
         Method m = renderer.getClass().getDeclaredMethod("summonMob",
                 int.class, float.class, float.class, float.class);
         m.setAccessible(true);
         m.invoke(renderer, type, x, y, 3f);
         toast("Worm summoned!");
+    }
+
+    private void grow(Object renderer) throws Exception {
+        if (before == null && worm == null) return;
+        java.util.List<Object> now = mobs(renderer);
+        if (before != null) {
+            for (Object mob : now) {
+                if (!before.contains(mob) && ((Number) get(mob, "tipo")).intValue() == snake()) {
+                    worm = mob;
+                    model = get(mob, "objeto");
+                    baseScale = ((Number) model.getClass().getMethod("getScale").invoke(model)).floatValue();
+                    before = null;
+                    break;
+                }
+            }
+        }
+        if (worm == null) return;
+        if (!now.contains(worm) || ((Number) get(worm, "tipo")).intValue() != snake()) shrink();
+        else scale(baseScale * 3f);
+    }
+
+    private void shrink() throws Exception {
+        if (worm != null) scale(baseScale);
+        worm = null;
+        model = null;
+    }
+
+    private void scale(float value) throws Exception {
+        model.getClass().getMethod("setScale", float.class).invoke(model, value);
+    }
+
+    private static int snake() throws Exception {
+        return ((Number) stat("globalvalues.MobsValues", "SNAKE3")).intValue();
+    }
+
+    private static java.util.List<Object> mobs(Object renderer) throws Exception {
+        Object list = get(get(renderer, "mm"), "mobs_visiveis");
+        int size = ((Number) get(list, "size")).intValue();
+        Object[] array = (Object[]) get(list, "array");
+        return new java.util.ArrayList<Object>(java.util.Arrays.asList(array).subList(0, size));
     }
 
     private static Object stat(String cls, String name) throws Exception {
@@ -71,13 +117,4 @@ public class WormMod {
                                 .getMethod("makeText", Class.forName("android.content.Context"),
                                         CharSequence.class, int.class)
                                 .invoke(null, app, text, 1);
-                        t.getClass().getMethod("show").invoke(t);
-                    } catch (Throwable ignored) {
-                    }
-                }
-            };
-            app.getClass().getMethod("runOnUiThread", Runnable.class).invoke(app, show);
-        } catch (Throwable ignored) {
-        }
-    }
-}
+                        t.getC
