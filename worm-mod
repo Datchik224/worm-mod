@@ -1,0 +1,10 @@
+{
+  "id": "worm",
+  "name": "Giant Worm",
+  "version": "0.1",
+  "classedex": "WormMod",
+  "dexfile": "classes.dex",
+  "items": [
+    { "key": "worm_egg", "name": "Worm Egg", "like": "bone" }
+  ]
+}
