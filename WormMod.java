@@ -6,7 +6,8 @@ public class WormMod {
     private boolean errorShown;
     private java.util.List<Object> before;
     private Object worm, model;
-    private float baseScale;
+    private float baseScale, wormX, wormY;
+    private long lastTime;
 
     public void onPlayerTick(Object ignored, float dt) {
         try {
@@ -58,6 +59,10 @@ public class WormMod {
                     worm = mob;
                     model = get(get(mob, "thismob"), "esse");
                     baseScale = 1f;
+                    Object pos = get(mob, "posJPCT");
+                    wormX = ((Number) get(pos, "x")).floatValue();
+                    wormY = ((Number) get(pos, "y")).floatValue();
+                    lastTime = System.nanoTime();
                     toast("Worm grows!");
                     before = null;
                     break;
@@ -66,7 +71,32 @@ public class WormMod {
         }
         if (worm == null) return;
         if (!now.contains(worm) || ((Number) get(worm, "tipo")).intValue() != snake()) shrink();
-        else scale(baseScale * 3f);
+        else {
+            scale(baseScale * 3f);
+            chase(renderer);
+        }
+    }
+
+    // Moves the worm straight to the player, ignoring blocks.
+    private void chase(Object renderer) throws Exception {
+        long time = System.nanoTime();
+        float seconds = Math.min((time - lastTime) / 1e9f, 0.1f);
+        lastTime = time;
+        Object pos = get(get(renderer, "player"), "posJPCT");
+        float dx = ((Number) get(pos, "x")).floatValue() - wormX;
+        float dy = ((Number) get(pos, "y")).floatValue() - wormY;
+        float distance = (float) Math.sqrt(dx * dx + dy * dy);
+        if (distance > 8f) {
+            float step = Math.min(25f * seconds, distance - 8f);
+            wormX += dx / distance * step;
+            wormY += dy / distance * step;
+        }
+        worm.getClass().getMethod("setPosition", float.class, float.class).invoke(worm, wormX, wormY);
+        Object body = get(worm, "body");
+        if (body != null) {
+            body.getClass().getMethod("clearForces").invoke(body);
+            body.getClass().getMethod("setLinearVelocity", float.class, float.class).invoke(body, 0f, 0f);
+        }
     }
 
     private void shrink() throws Exception {
