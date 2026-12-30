@@ -56,8 +56,9 @@ public class WormMod {
             for (Object mob : now) {
                 if (!before.contains(mob) && ((Number) get(mob, "tipo")).intValue() == snake()) {
                     worm = mob;
-                    model = get(mob, "objeto");
-                    baseScale = ((Number) model.getClass().getMethod("getScale").invoke(model)).floatValue();
+                    model = get(get(mob, "thismob"), "esse");
+                    baseScale = 1f;
+                    toast("Worm grows!");
                     before = null;
                     break;
                 }
