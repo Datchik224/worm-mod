@@ -117,4 +117,13 @@ public class WormMod {
                                 .getMethod("makeText", Class.forName("android.content.Context"),
                                         CharSequence.class, int.class)
                                 .invoke(null, app, text, 1);
-                        t.getC
+                        t.getClass().getMethod("show").invoke(t);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            };
+            app.getClass().getMethod("runOnUiThread", Runnable.class).invoke(app, show);
+        } catch (Throwable ignored) {
+        }
+    }
+}
