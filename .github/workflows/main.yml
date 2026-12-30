@@ -1,0 +1,22 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build mod
+        run: |
+          mkdir out
+          javac --release 8 -d out WormMod.java
+          D8=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/d8
+          $D8 --min-api 21 --output . out/*.class
+          zip worm.lmmod mod.json classes.dex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worm-mod
+          path: worm.lmmod
