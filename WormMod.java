@@ -5,11 +5,12 @@ public class WormMod {
     private static final String P = "com.fsilva.marcelo.lostminer.";
     private static final int PARTS = 7; // head, 5 body pieces, tail
     private final List<Worm> worms = new ArrayList<Worm>();
-    private final List<float[]> sleeping = new ArrayList<float[]>(); // saved worms not on screen
+    // Written into the mob; the game saves this number together with the mob.
+    private static final int MARK = 777001;
     private Boolean had;
-    private boolean errorShown, loaded, attacking;
+    private boolean errorShown, attacking;
     private List<Object> before;
-    private long lastTime, lastSave;
+    private long lastTime;
 
     private static class Worm {
         Object mob, world;
@@ -29,7 +30,6 @@ public class WormMod {
     }
 
     private void tick(Object renderer) throws Exception {
-        if (!loaded) load();
         long time = System.nanoTime();
         float seconds = Math.min((time - lastTime) / 1e9f, 0.1f);
         lastTime = time;
@@ -47,16 +47,9 @@ public class WormMod {
                     break;
                 }
         }
-        // Give saved worms their look back.
-        for (Iterator<float[]> it = sleeping.iterator(); it.hasNext(); ) {
-            float[] place = it.next();
-            for (Object mob : mobs)
-                if (isSnake(mob) && !isWorm(mob) && distance(place, x(mob), y(mob)) < 40f) {
-                    add(mob);
-                    it.remove();
-                    break;
-                }
-        }
+        // A marked snake is a worm, even after the game has unloaded and re-created it.
+        for (Object mob : mobs)
+            if (isSnake(mob) && !isWorm(mob) && mark(mob) == MARK) add(mob);
 
         Object player = get(renderer, "player");
         boolean attackNow = (Boolean) get(player, "atack_on");
@@ -65,23 +58,17 @@ public class WormMod {
 
         for (Iterator<Worm> it = worms.iterator(); it.hasNext(); ) {
             Worm w = it.next();
-            boolean dead = hearts(w.mob) <= 0;
-            if (dead || !mobs.contains(w.mob) || !isSnake(w.mob)) {
-                if (!dead) sleeping.add(new float[] {w.x, w.y});
+            if (hearts(w.mob) <= 0 || !mobs.contains(w.mob) || !isSnake(w.mob)) {
                 release(w);
                 it.remove();
                 continue;
             }
             Object model = get(get(w.mob, "thismob"), "esse");
             call(model, "setScale", new Class<?>[] {float.class}, 0.001f);
+            setMark(w.mob, MARK);
             move(renderer, w, mobs, player, seconds);
             draw(renderer, w, player);
             if (swing) hitBody(w, player);
-        }
-
-        if (time - lastSave > 2000000000L) {
-            lastSave = time;
-            save();
         }
     }
 
@@ -150,6 +137,23 @@ public class WormMod {
             if (distance(p, px, py) < 18f) {
                 damage(w.mob, 2);
                 return;
+            }
+        }
+    }
+
+    private static int mark(Object mob) throws Exception {
+        return ((Number) get(get(mob, "thismob"), "seedAcao")).intValue();
+    }
+
+    private static void setMark(Object mob, int value) throws Exception {
+        Object animal = get(mob, "thismob");
+        for (Class<?> c = animal.getClass(); c != null; c = c.getSuperclass()) {
+            try {
+                Field f = c.getDeclaredField("seedAcao");
+                f.setAccessible(true);
+                f.setInt(animal, value);
+                return;
+            } catch (NoSuchFieldException e) {
             }
         }
     }
@@ -250,31 +254,6 @@ public class WormMod {
                 call(w.world, "addObject", new Class<?>[] {w.parts[k][f].getClass()}, w.parts[k][f]);
             }
         }
-    }
-
-    private static java.io.File file() throws Exception {
-        Object app = stat("utils.ClassContainer", "main");
-        java.io.File dir = (java.io.File) call(app, "getFilesDir", new Class<?>[] {});
-        return new java.io.File(dir, "giant_worms.txt");
-    }
-
-    private void save() throws Exception {
-        java.io.PrintWriter out = new java.io.PrintWriter(file());
-        for (Worm w : worms) out.println(w.x + " " + w.y);
-        for (float[] p : sleeping) out.println(p[0] + " " + p[1]);
-        out.close();
-    }
-
-    private void load() throws Exception {
-        loaded = true;
-        if (!file().exists()) return;
-        Scanner in = new Scanner(file());
-        while (in.hasNextLine()) {
-            String[] line = in.nextLine().trim().split(" ");
-            if (line.length == 2)
-                sleeping.add(new float[] {Float.parseFloat(line[0]), Float.parseFloat(line[1])});
-        }
-        in.close();
     }
 
     private boolean eggInHotbar(Object gui) throws Exception {

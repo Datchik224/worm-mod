@@ -1,0 +1,45 @@
+{
+  "id": "worm",
+  "name": "Giant Worm",
+  "version": "0.6",
+  "classedex": "WormMod",
+  "dexfile": "classes.dex",
+  "items": [
+    {
+      "key": "worm_egg",
+      "name": "Worm Egg",
+      "like": "bone",
+      "texture": "worm_egg.png"
+    }
+  ],
+  "recipes": [
+    {
+      "result": "worm_egg",
+      "count": 1,
+      "ingredients": [
+        [
+          "OVOAVESTRUZ",
+          1
+        ],
+        [
+          "block:5",
+          10
+        ]
+      ]
+    },
+    {
+      "result": "worm_egg",
+      "count": 1,
+      "ingredients": [
+        [
+          "OVOAVESTRUZ",
+          1
+        ],
+        [
+          "block:36",
+          10
+        ]
+      ]
+    }
+  ]
+}
