@@ -1,0 +1,127 @@
+{
+  "id": "worm",
+  "name": "Giant Worm",
+  "version": "1.0",
+  "classedex": "WormMod",
+  "dexfile": "classes.dex",
+  "items": [
+    {
+      "key": "worm_egg",
+      "name": "Worm Egg",
+      "like": "bone",
+      "texture": "worm_egg.png"
+    }
+  ],
+  "recipes": [
+    {
+      "result": "worm_egg",
+      "count": 1,
+      "ingredients": [
+        [
+          "OVOAVESTRUZ",
+          1
+        ],
+        [
+          "block:5",
+          10
+        ]
+      ]
+    },
+    {
+      "result": "worm_egg",
+      "count": 1,
+      "ingredients": [
+        [
+          "OVOAVESTRUZ",
+          1
+        ],
+        [
+          "block:36",
+          10
+        ]
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "key": "flesh",
+      "name": "Плоть",
+      "texture": "flesh.png",
+      "like": "dirt",
+      "drops": {
+        "item": "self",
+        "min": 1,
+        "max": 1
+      },
+      "properties": {
+        "light": true
+      }
+    },
+    {
+      "key": "exit_flesh",
+      "name": "Выходная плоть",
+      "texture": "exit_flesh.png",
+      "like": "dirt",
+      "drops": {
+        "item": "self",
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "key": "acid",
+      "name": "Кислота",
+      "texture": "acid.png",
+      "like": "dirt",
+      "drops": {
+        "item": "self",
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "key": "acid_fall",
+      "name": "Кислота",
+      "texture": "acid_fall.png",
+      "like": "dirt",
+      "drops": {
+        "item": "nothing",
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "key": "acid1",
+      "name": "Кислота",
+      "texture": "acid.png",
+      "like": "dirt",
+      "drops": {
+        "item": "nothing",
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "key": "acid2",
+      "name": "Кислота",
+      "texture": "acid.png",
+      "like": "dirt",
+      "drops": {
+        "item": "nothing",
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "key": "acid3",
+      "name": "Кислота",
+      "texture": "acid.png",
+      "like": "dirt",
+      "drops": {
+        "item": "nothing",
+        "min": 1,
+        "max": 1
+      }
+    }
+  ]
+}
