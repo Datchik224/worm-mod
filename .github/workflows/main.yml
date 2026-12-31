@@ -15,7 +15,7 @@ jobs:
           javac --release 8 -d out WormMod.java
           D8=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/d8
           $D8 --min-api 21 --output . out/*.class
-          zip worm.lmmod mod.json classes.dex worm_egg.png flesh.png exit_flesh.png
+          zip worm.lmmod mod.json classes.dex *.png
       - uses: actions/upload-artifact@v4
         with:
           name: worm-mod
